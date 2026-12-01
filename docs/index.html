@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrainGym games</title>
+<meta name="description" content="Small brain-training games that work offline on phones and laptops.">
+<meta name="theme-color" content="#EEF3FC">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- This hub has no service worker and no offline cache on purpose: each game caches itself, in
+     its own folder, and nothing here may interfere with that. -->
+<style>
+  :root { --bg: #EEF3FC; --card: #fff; --ink: #1F2937; --muted: #64707F; --blue: #1D4ED8; --edge: #D5DDEB;
+    --font: "Avenir Next", "Nunito", "Segoe UI", Roboto, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); min-height: 100vh;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: clamp(32px, 8vw, 44px); margin: 12px 0 4px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; line-height: 1.5; }
+  .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .game { display: flex; align-items: center; gap: 16px; background: var(--card); border-radius: 22px; padding: 14px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.08); color: inherit; text-decoration: none; min-height: 96px; }
+  .game:hover { box-shadow: 0 3px 0 rgba(0,0,0,.08), 0 0 0 3px var(--edge); }
+  .game:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
+  .game img, .game .noimg { width: 72px; height: 72px; border-radius: 18px; flex: none; background: var(--bg); }
+  .game .noimg { display: grid; place-items: center; font-size: 36px; }
+  .game h2 { margin: 0 0 4px; font-size: 22px; }
+  .game p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+  .game .go { margin-left: auto; font-size: 26px; color: var(--blue); font-weight: 800; padding-left: 4px; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>BrainGym</h1>
+  <p class="lead">Small games for practising focus, eyes and words. Each one works offline once opened, and can be installed on a phone like an app.</p>
+  <ul id="games" class="games"></ul>
+  <footer>Pick a game, then use its own settings to install it. Each game keeps its own progress on this device.</footer>
+</main>
+<script>
+  // The list of games. Adding a game is one line here.
+  const GAMES = [
+    { name: 'ChaserRead', url: 'chaser-read/', icon: 'chaser-read/icons/icon-192.png', emoji: '🔵', about: 'Follow the blue dot as it hops along the lines and catch the letters on it.' },
+    { name: 'Spelling Bee', url: 'spelling-bee/', icon: 'spelling-bee/icons/icon-192.png', emoji: '🐝', about: 'Spell words from pictures by tapping letter tiles.' },
+  ];
+
+  const list = document.getElementById('games');
+  for (const g of GAMES) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'game';
+    a.href = g.url;
+    const img = document.createElement('img');
+    img.src = g.icon; img.alt = '';
+    img.onerror = () => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = g.emoji; img.replaceWith(s); };
+    const text = document.createElement('div');
+    const h = document.createElement('h2'); h.textContent = g.name;
+    const p = document.createElement('p'); p.textContent = g.about;
+    text.append(h, p);
+    const go = document.createElement('span'); go.className = 'go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
+    a.append(img, text, go);
+    li.append(a);
+    list.append(li);
+  }
+</script>
+</body>
+</html>
