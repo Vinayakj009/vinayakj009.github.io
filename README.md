@@ -5,6 +5,7 @@ The home page of https://vinayakj009.github.io/: one card per game, each linking
 | Game | Address | Repo |
 |---|---|---|
 | ChaserRead | https://vinayakj009.github.io/chaser-read/ | `Vinayakj009/chaser-read` |
+| Wink Blaster | https://vinayakj009.github.io/WinkBlaster/ | `Vinayakj009/WinkBlaster` (built from `web/` into `docs/` with `npm run build`) |
 | Spelling Bee | https://vinayakj009.github.io/spelling-bee/ | `Vinayakj009/spelling-bee` |
 
 ## How it fits together
