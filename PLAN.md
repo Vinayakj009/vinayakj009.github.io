@@ -15,14 +15,14 @@ ChaserRead is a timed eye-training game: follow a blue dot that moves like eyes 
 
 The player survives as long as possible by catching letters on the dot; correct answers add time, and the score grows every second they stay in.
 
-**The dot's path.** The dot moves in reading-style jumps, not a smooth glide.
+**The dot's path.** The dot glides along each line and jumps back to start the next one, like eyes reading.
 
 1. Faint grey bars on screen stand in for lines of text.
-2. The dot hops left to right along a line, pausing at each stop (a "fixation").
-3. At the end of a line it sweeps back to the start of the next line; after the last line it returns to the top.
+2. The dot glides smoothly from left to right along a line, passing invisible stops where letters can appear.
+3. At the end of a line it jumps straight to the start of the next line and rests there for a moment; after the last line it returns to the top.
 4. Stops are spaced with small random variation so the rhythm can't be memorised.
 
-**The letter cue.** The dot is always blue. At random stops a white letter appears on it, one of **C, V, B, N**, and stays visible for a set time (the dot keeps moving). The player must press that letter while it is showing.
+**The letter cue.** The dot is always blue. At random stops a white letter appears on it, one of **C, V, B, N**, and stays visible for a set time (the dot keeps moving). The player must press that letter while it is showing (a press up to 0.3 s after it disappears still counts).
 
 **Controls.**
 
@@ -47,7 +47,7 @@ There are 50 levels; each unlocks after about 45 seconds of points at the level 
 
 | Setting | Level 1 | Level 50 (limit) |
 | --- | --- | --- |
-| Pause at each stop | 650 ms | 220 ms |
+| Dot speed (glide time per stop) | 748 ms | 265 ms |
 | Dot size | 44 px | 16 px |
 | Letter size | 28 px (about 65% of the dot) | 10 px |
 | Letter visible for | 1.6 s | 0.4 s |
@@ -62,7 +62,7 @@ There are 50 levels; each unlocks after about 45 seconds of points at the level 
 - The penalty starts at −0.5 s at level 6 and rises to −3 s by level 50.
 - All levels are generated from one formula (like Spelling Bee's `levelSpec`), and the settings screen can show what each level changes.
 
-**Keeping every level survivable.** Letters appear every 3 to 6 stops. Letter frequency and bonus are tuned so a player hitting about 80% of letters slowly gains time at every level. The clock is capped at 60 s to keep tension. Levels 40 to 50 must be play-tested before release to confirm they can be beaten.
+**Keeping every level survivable.** Letters appear every few stops (about 3 to 9, worked out per level from its speed and bonus). Letter frequency and bonus are tuned so a player hitting about 80% of letters slowly gains time at every level. The clock is capped at 60 s to keep tension. Levels 40 to 50 must be play-tested before release to confirm they can be beaten.
 
 **Unlocking.** At level N the next level unlocks after earning 45 × N points at level N in one run (about 45 seconds of survival). Because the threshold grows with the points rate, each level takes similar effort. Players can only pick levels they have unlocked; unlocks are saved.
 
