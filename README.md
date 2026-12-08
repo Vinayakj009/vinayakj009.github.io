@@ -1,6 +1,6 @@
 # BrainGym games hub
 
-The home page of https://vinayakj009.github.io/: one card per game, each linking to the game's own site.
+The home page of https://vinayakj009.github.io/: one icon per game. Hovering an icon (or focusing it with the keyboard) shows its description, and a click opens the game. On touch screens a tap opens a popup with the description and a Play button.
 
 | Game | Address | Repo |
 |---|---|---|

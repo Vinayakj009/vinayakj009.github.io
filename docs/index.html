@@ -15,20 +15,48 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); min-height: 100vh;
     padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
-  main { max-width: 640px; margin: 0 auto; }
+  main { max-width: 720px; margin: 0 auto; }
   h1 { font-size: clamp(32px, 8vw, 44px); margin: 12px 0 4px; }
-  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; line-height: 1.5; }
-  .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-  .game { display: flex; align-items: center; gap: 16px; background: var(--card); border-radius: 22px; padding: 14px;
-    box-shadow: 0 3px 0 rgba(0,0,0,.08); color: inherit; text-decoration: none; min-height: 96px; }
-  .game:hover { box-shadow: 0 3px 0 rgba(0,0,0,.08), 0 0 0 3px var(--edge); }
-  .game:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
-  .game img, .game .noimg { width: 72px; height: 72px; border-radius: 18px; flex: none; background: var(--bg); }
-  .game .noimg { display: grid; place-items: center; font-size: 36px; }
-  .game h2 { margin: 0 0 4px; font-size: 22px; }
-  .game p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
-  .game .go { margin-left: auto; font-size: 26px; color: var(--blue); font-weight: 800; padding-left: 4px; }
-  footer { margin-top: 28px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 28px; line-height: 1.5; }
+
+  /* Icon grid, like an app launcher. */
+  .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 12px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: 22px;
+    color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tile .ic { width: 80px; height: 80px; border-radius: 22px; background: var(--card); box-shadow: 0 3px 0 rgba(0,0,0,.08);
+    display: grid; place-items: center; overflow: hidden; transition: transform .12s ease, box-shadow .12s ease; }
+  .tile .ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .ic .noimg { font-size: 40px; }
+  .tile .nm { font-size: 15px; font-weight: 600; text-align: center; line-height: 1.25; }
+  .tile:hover .ic { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(0,0,0,.08), 0 0 0 3px var(--edge); }
+  .tile:active .ic { transform: scale(.96); }
+  .tile:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
+
+  /* Hover description (mouse and keyboard). One floating box, placed by script so it stays on screen. */
+  .tip { position: fixed; z-index: 10; max-width: 260px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.4;
+    padding: 10px 12px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.18); pointer-events: none;
+    opacity: 0; transition: opacity .12s ease; }
+  .tip.show { opacity: 1; }
+  .tip b { display: block; margin-bottom: 2px; }
+
+  /* Touch popup. */
+  dialog.pop { border: 0; border-radius: 26px; padding: 24px 22px 20px; width: min(340px, calc(100vw - 32px));
+    background: var(--card); color: var(--ink); text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  dialog.pop::backdrop { background: rgba(15, 23, 42, .45); }
+  .pop .ic { width: 96px; height: 96px; border-radius: 24px; margin: 0 auto 12px; background: var(--bg); overflow: hidden;
+    display: grid; place-items: center; }
+  .pop .ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pop .ic .noimg { font-size: 48px; }
+  .pop h2 { margin: 0 0 6px; font-size: 24px; }
+  .pop p { margin: 0 0 20px; color: var(--muted); font-size: 17px; line-height: 1.45; }
+  .pop .play { display: block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700; font-size: 18px;
+    padding: 14px; border-radius: 16px; }
+  .pop .play:focus-visible, .pop .x:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
+  .pop .x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: var(--bg); color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -38,6 +66,14 @@
   <ul id="games" class="games"></ul>
   <footer>Pick a game, then use its own settings to install it. Each game keeps its own progress on this device.</footer>
 </main>
+<div id="tip" class="tip" role="tooltip"></div>
+<dialog id="pop" class="pop" aria-labelledby="pop-name">
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div class="ic"></div>
+  <h2 id="pop-name"></h2>
+  <p></p>
+  <a class="play" href="#">Play</a>
+</dialog>
 <script>
   // The list of games. Adding a game is one line here.
   const GAMES = [
@@ -51,24 +87,73 @@
     { name: 'Spelling Bee', url: 'spelling-bee/', icon: 'spelling-bee/icons/icon-192.png', emoji: '🐝', about: 'Spell words from pictures by tapping letter tiles.' },
   ];
 
-  const list = document.getElementById('games');
-  for (const g of GAMES) {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.className = 'game';
-    a.href = g.url;
+  // An icon image that falls back to the game's emoji if the image does not load.
+  function icon(g) {
     const img = document.createElement('img');
     img.src = g.icon; img.alt = '';
     img.onerror = () => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = g.emoji; img.replaceWith(s); };
-    const text = document.createElement('div');
-    const h = document.createElement('h2'); h.textContent = g.name;
-    const p = document.createElement('p'); p.textContent = g.about;
-    text.append(h, p);
-    const go = document.createElement('span'); go.className = 'go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
-    a.append(img, text, go);
+    return img;
+  }
+
+  const list = document.getElementById('games');
+  const tip = document.getElementById('tip');
+  const pop = document.getElementById('pop');
+
+  // Hover description: shown on mouse hover and on keyboard focus, kept inside the window.
+  function showTip(a, g) {
+    tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = g.name;
+    tip.append(b, document.createTextNode(g.about));
+    tip.classList.add('show');
+    const r = a.getBoundingClientRect(), t = tip.getBoundingClientRect(), pad = 8;
+    let left = r.left + r.width / 2 - t.width / 2;
+    left = Math.max(pad, Math.min(left, innerWidth - t.width - pad));
+    let top = r.bottom + 6;
+    if (top + t.height > innerHeight - pad) top = r.top - t.height - 6;
+    tip.style.left = left + 'px'; tip.style.top = Math.max(pad, top) + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  // Touch popup: description and a button to the game.
+  function openPop(g) {
+    hideTip();
+    const ic = pop.querySelector('.ic'); ic.replaceChildren(icon(g));
+    pop.querySelector('h2').textContent = g.name;
+    pop.querySelector('p').textContent = g.about;
+    const play = pop.querySelector('.play'); play.href = g.url; play.textContent = 'Play ' + g.name;
+    pop.showModal();
+    play.focus({ preventScroll: true });
+  }
+  pop.querySelector('.x').addEventListener('click', () => pop.close());
+  pop.addEventListener('click', e => { if (e.target === pop) pop.close(); }); // tap outside the box closes it
+
+  for (const g of GAMES) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'tile';
+    a.href = g.url;
+    a.setAttribute('aria-label', g.name + ': ' + g.about);
+    const ic = document.createElement('span'); ic.className = 'ic'; ic.append(icon(g));
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name;
+    a.append(ic, nm);
+
+    // A mouse click goes straight to the game. A touch or pen tap opens the popup instead,
+    // decided per tap, so laptops with touch screens get both.
+    let lastPointer = '';
+    a.addEventListener('pointerdown', e => { lastPointer = e.pointerType; });
+    a.addEventListener('click', e => {
+      if (lastPointer === 'touch' || lastPointer === 'pen') { e.preventDefault(); openPop(g); }
+      lastPointer = '';
+    });
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(a, g); });
+    a.addEventListener('pointerleave', hideTip);
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) showTip(a, g); });
+    a.addEventListener('blur', hideTip);
+
     li.append(a);
     list.append(li);
   }
+  addEventListener('scroll', hideTip, { passive: true });
 </script>
 </body>
 </html>
